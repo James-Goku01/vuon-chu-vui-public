@@ -95,7 +95,7 @@ const flatLessons=units.flatMap((unit,unitIndex)=>unit.lessons.map((row,lessonIn
 // Normalize short lesson rows and story rows into display data.
 flatLessons.forEach((lesson,index)=>{lesson.number=index+1});
 
-const $=id=>document.getElementById(id);let activeLesson=0,muted=false;
+const $=id=>document.getElementById(id);let activeLesson=0,muted=localStorage.getItem('vuon-chu-muted')==='true';
 const total=flatLessons.length;const saved=JSON.parse(localStorage.getItem('vuon-chu-progress')||'{}');const done=new Set(saved.done||[]);const savedLang=localStorage.getItem('vuon-chu-language')||'vi';$('languageSelect').value=savedLang;const savedName=localStorage.getItem('vuon-chu-name');if(savedName)$('childName').value=savedName;
 const locale={
  vi:{name:'Tiếng Việt',greet:'Chào',arrival:'đến',with:'với',welcomeEyebrow:n=>`MỖI NGÀY MỘT CHÚT, ${n.toLocaleUpperCase('vi-VN')} ƠI!`,welcomeIntro:'Từ âm và chữ, mình sẽ ghép vần, đọc câu rồi cùng khám phá những câu chuyện nhé.',nameLabel:'Tên bé',languageLabel:'Ngôn ngữ',voiceLabel:'Giọng đọc',courseEyebrow:'KHÓA HỌC CỦA CON',courseTitle:'Con đường đọc sách 📚',courseSubtitle:'Mỗi bài đúng 10 phút: nghe, ghép, đọc và kể lại. Học theo thứ tự, ôn lại khi cần.',artCaption:'Từng bước đọc thật vui!',progress:(a,b)=>`${a} / ${b} bài`,unitPrefix:'Chặng',lessonPrefix:'Bài',unitNames:['Làm quen với chữ và âm','Sáu thanh điệu kỳ diệu','Phụ âm đầu và cách ghép tiếng','Vần có âm cuối','Luyện thêm các vần thường gặp','Vần ghép và tiếng nhiều dạng','Ghép tiếng thành từ','Đọc câu, hiểu điều mình đọc','Đọc truyện và luyện trôi chảy'],unitGoals:['Biết nhìn chữ từ trái sang phải, nghe âm đầu và nhận ra các nguyên âm.','Nghe, nhìn dấu thanh và đọc tiếng có thanh ngang, sắc, huyền, hỏi, ngã, nặng.','Ghép phụ âm đầu với vần quen thuộc và phân biệt chữ gần âm.','Đọc phần vần và giữ âm cuối trọn vẹn.','Mở rộng vần với nguyên âm ngắn, nguyên âm có dấu mũ và âm cuối.','Đọc vần ghép, nhận ra âm chính và âm cuối.','Ghép âm đầu, vần và thanh thành từ có nghĩa.','Đọc câu, hiểu ai làm gì và kể lại ý chính.','Đọc truyện ngắn chính xác, có nhịp và hiểu nội dung.'],guide:['Nghe các âm này: {words}. Đọc chậm và nhìn khẩu hình.','Nghe thanh điệu trong các tiếng: {words}. Chú ý dấu thanh.','Nghe phụ âm đầu trong các ví dụ: {words}. Đọc rõ âm đầu rồi ghép vần.','Nghe nguyên âm và âm cuối trong các tiếng: {words}. Đọc đủ âm cuối.','So sánh cách viết và cách đọc các vần: {words}.','Ghép âm đầu, vần và thanh để đọc: {words}.','Đọc các từ: {words}. Sau đó đọc câu và nói xem câu có nghĩa gì.','Đọc câu tiếng Việt rồi kể lại câu nói gì.','Nghe truyện tiếng Việt, đọc từng câu rồi kể lại câu chuyện.'],tips:['Nghe, chỉ vào chữ và đọc lại từ từ.','Nghe mẫu trước, rồi đọc lại tiếng có dấu thanh.','Đọc âm đầu, ghép liền với vần, không ngắt giữa tiếng.','Giữ âm cuối rõ; đọc lại tiếng và câu.','Nhìn từng chữ trong vần rồi đọc liền.','Ghép các phần liền nhau để thành tiếng.','Đọc từ rồi nối từ với nghĩa.','Dừng ở dấu câu và kể lại ý chính.','Đọc từng dòng rồi kể lại điều đã xảy ra.'],stepCount:'NGHE · GHÉP · ĐỌC',storyCount:'ĐỌC TRUYỆN CÙNG CÔ',plan:['nghe','ghép','đọc','kể, ôn'],listen:'Nghe hướng dẫn và bài học',sentenceLabel:'CÙNG ĐỌC CÂU',close:'← Về lộ trình',previous:'← Bài trước',next:'Bài tiếp theo →',done:'Con đã luyện xong ✓',doneMark:'Đã luyện xong ✓',unitFoot:'Hoàn thành khi con đã nghe, đọc thành tiếng và cùng ba mẹ kiểm tra câu hỏi nhỏ.',parentHeading:'Ba mẹ đồng hành:',parentText:'Hãy để con đọc thành tiếng, chỉ từng chữ và nghỉ khi con mỏi. Nút hoàn thành ghi nhận con đã luyện bài cùng người lớn.',footer:'Được làm bằng thật nhiều yêu thương',voiceAvailability:(n)=>`${n}/10 giọng đọc có sẵn`,voiceUnavailable:'Giọng này chưa có trên máy',female:'Giọng nữ',male:'Giọng nam',childHeading:n=>`Mình cùng học nhé, ${n}!`,welcomeSpoken:n=>`Mình cùng học nhé, ${n}.`,voiceStatus:'Đang dùng giọng'},
@@ -107,27 +107,145 @@ const voicePresets=[...Array.from({length:7},(_,i)=>({id:`f${i+1}`,gender:'femal
 const voiceNames={vi:{f1:['Linh']},en:{f1:['Samantha'],f2:['Karen'],f3:['Kathy'],f4:['Moira'],f5:['Tessa'],f6:['Grandma'],f7:['Flo'],m1:['Daniel'],m2:['Albert'],m3:['Ralph']},fr:{f1:['Amélie'],f2:['Flo'],f3:['Grandma'],f4:['Sandy'],f5:['Shelley'],m1:['Thomas'],m2:['Jacques'],m3:['Grandpa']},de:{f1:['Anna'],f2:['Flo'],f3:['Grandma'],f4:['Sandy'],f5:['Shelley'],m1:['Grandpa'],m2:['Reed'],m3:['Rocko']}};
 const langCodes={vi:'vi',en:'en',fr:'fr',de:'de'};
 const readingLabels={vi:'Nghe · nhìn · đọc',en:'Listen · look · read',fr:'Écouter · regarder · lire',de:'Hören · schauen · lesen'};
-const missingVoiceMessages={vi:'Không tìm thấy giọng phù hợp trên máy.',en:'No suitable voice is installed.',fr:'Aucune voix adaptée n’est installée.',de:'Keine passende Stimme ist installiert.'};
 function childName(){return $('childName').value.trim()||'Bao'}function currentLang(){return $('languageSelect').value||'vi'}function tr(){return locale[currentLang()]}
 function allVoices(){return 'speechSynthesis'in window?speechSynthesis.getVoices():[]}
-function matchingVoice(profile,language){const names=voiceNames[language][profile.id]||[];const voices=allVoices().filter(v=>v.lang.toLowerCase().startsWith(langCodes[language]));return voices.find(v=>names.some(name=>v.name.toLowerCase().includes(name.toLowerCase())))||null}
+function matchingVoice(profile,language){const names=voiceNames[language][profile.id]||[];const voices=allVoices().filter(v=>v.lang.toLowerCase().startsWith(langCodes[language]));return voices.find(v=>names.some(name=>v.name.toLowerCase().includes(name.toLowerCase())))||(profile.id==='f1'?voices[0]:null)||null}
 function selectedVoice(language=currentLang()){const id=language===currentLang()?$('voiceSelect').value:'f1';const preset=voicePresets.find(p=>p.id===id);return (preset&&matchingVoice(preset,language))||matchingVoice(voicePresets[0],language)}
 function populateVoices(){const language=currentLang(),m=tr(),select=$('voiceSelect'),savedVoice=localStorage.getItem(`vuon-chu-voice-${language}`)||'f1';select.innerHTML=voicePresets.map(p=>{const voice=matchingVoice(p,language),label=`${m[p.gender]} ${p.index}${voice?` — ${voice.name}`:` — ${m.voiceUnavailable}`}`;return `<option value="${p.id}" ${voice?'':'disabled'}>${label}</option>`}).join('');const preferred=matchingVoice(voicePresets.find(p=>p.id===savedVoice)||voicePresets[0],language)?savedVoice:(voicePresets.find(p=>matchingVoice(p,language))||{}).id||'f1';select.value=preferred;$('voiceAvailability').textContent=m.voiceAvailability(voicePresets.filter(p=>matchingVoice(p,language)).length)}
-function sayParts(parts){if(muted)return;if(!('speechSynthesis'in window)){$('voiceStatus').textContent=missingVoiceMessages[currentLang()];return}speechSynthesis.cancel();let spoken=0,missing=[];for(const part of parts){if(!part.text)continue;const voice=part.voice;if(!voice){missing.push(part.language);continue}const utterance=new SpeechSynthesisUtterance(part.text);utterance.lang=voice.lang;utterance.voice=voice;utterance.rate=.82;utterance.pitch=1.08;utterance.volume=.92;speechSynthesis.speak(utterance);spoken++}const names=[...new Set(parts.filter(p=>p.voice).map(p=>p.voice.name))];$('voiceStatus').textContent=spoken?`${tr().voiceStatus}: ${names.join(', ')}${missing.length?`. ${missingVoiceMessages[currentLang()]}`:''}`:missingVoiceMessages[currentLang()]}
-function sayTarget(text){sayParts([{text,language:'vi',voice:matchingVoice(voicePresets[0],'vi')}])}
+// One cancellable speech sequence owns all narration, highlights and repeat pauses.
+let speechRun=0,speechTimer=null,activeUtterance=null,guidePaused=false;
+function stopSpeech(){
+  speechRun++;clearTimeout(speechTimer);activeUtterance=null;
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  document.querySelectorAll('.is-speaking').forEach(el=>el.classList.remove('is-speaking'));
+}
+function sayParts(parts,{onDone=()=>{}}={}){
+  stopSpeech();
+  if(muted||guidePaused||document.hidden)return;
+  if(!('speechSynthesis' in window)){showSpeechError();return}
+  const run=speechRun;let index=0;
+  function next(){
+    if(run!==speechRun)return;
+    const part=parts[index++];
+    if(!part){onDone();return}
+    if(!part.text){next();return}
+    // Resolve voices at playback time: mobile browsers may load them asynchronously.
+    const voice=part.voice||selectedVoice(part.language);
+    if(!voice){
+      if(!allVoices().length&&index===1){
+        let attempts=0;
+        const wait=()=>{if(run!==speechRun)return;if(allVoices().length){index--;next()}else if(++attempts<15){speechTimer=setTimeout(wait,100)}else showSpeechError()};
+        wait();return;
+      }
+      showSpeechError();return;
+    }
+    const utterance=new SpeechSynthesisUtterance(part.text);activeUtterance=utterance;
+    utterance.lang=voice.lang;utterance.voice=voice;utterance.rate=.82;utterance.pitch=1.08;utterance.volume=.92;
+    const clear=()=>part.target?.classList.remove('is-speaking');
+    utterance.onstart=()=>{
+      if(run!==speechRun)return;clearTimeout(speechTimer);
+      part.target?.classList.add('is-speaking');
+      part.target?.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'nearest'});
+      if(part.target){$('bigLetter').textContent=part.text;setGuide('👂',guideCopy().listen)}
+    };
+    utterance.onend=()=>{
+      if(run!==speechRun)return;activeUtterance=null;
+      if(!part.pause)clear();
+      if(part.pause)setGuide('🗣️',guideCopy().repeat);
+      speechTimer=setTimeout(()=>{clear();next()},part.pause||180);
+    };
+    utterance.onerror=()=>{if(run===speechRun){clear();showSpeechError()}};
+    $('voiceStatus').textContent=`${tr().voiceStatus}: ${voice.name}`;
+    // Some browsers block playback without dispatching an error event.
+    speechTimer=setTimeout(()=>{if(run===speechRun)showSpeechError()},6000);
+    try{speechSynthesis.speak(utterance)}catch{showSpeechError()}
+  }
+  next();
+}
+function sayTarget(text,target){
+  guidePaused=false;updatePauseButton();clearGuideTargets();
+  sayParts([{text,language:'vi',target}],{onDone:()=>{setGuide('🔁',guideCopy().again);markGuideTarget($('listenBtn'))}});
+}
 function localizedLessonTitle(lesson){return currentLang()==='vi'?lesson.title:`${tr().lessonPrefix} ${lesson.lessonIndex+1} · ${tr().unitNames[lesson.unitIndex]}`}
 function localizedUnitCount(count){return ({vi:`${count} bài`,en:`${count} lessons`,fr:`${count} leçons`,de:`${count} Lektionen`})[currentLang()]}
 function lessonDirections(lesson){if(currentLang()==='vi')return `${lesson.focus} ${lesson.tip}`;return tr().guide[lesson.unitIndex].replace(/\s*:\s*\{words\}/g,'')}
-function sessionRoutine(){return ({vi:'Mình học trong 10 phút: 2 phút nghe, 3 phút ghép, 3 phút đọc và 2 phút kể lại hoặc ôn.',en:'This is a 10-minute lesson: 2 minutes to listen, 3 to blend, 3 to read, and 2 to retell or review.',fr:'Cette leçon dure 10 minutes : 2 minutes pour écouter, 3 pour assembler, 3 pour lire et 2 pour raconter ou réviser.',de:'Diese Lektion dauert 10 Minuten: 2 Minuten zuhören, 3 verbinden, 3 lesen und 2 nacherzählen oder üben.'})[currentLang()]}
-function lessonSpeechParts(lesson){const m=tr(),guide=`${m.welcomeSpoken(childName())} ${localizedLessonTitle(lesson)}. ${sessionRoutine()} ${lessonDirections(lesson)} ${currentLang()==='vi'?'':m.tips[lesson.unitIndex]}`;const practice=`${lesson.words.join(', ')}. ${lesson.story||lesson.sentence}`;return [{text:guide,language:currentLang(),voice:selectedVoice(currentLang())},{text:practice,language:'vi',voice:matchingVoice(voicePresets[0],'vi')} ]}
 function persist(){localStorage.setItem('vuon-chu-progress',JSON.stringify({done:[...done]}))}
-function renderCourse(){const m=tr(),completeCount=done.size;$('overallCount').textContent=m.progress(completeCount,total);$('overallFill').style.width=`${completeCount/total*100}%`;$('unitList').setAttribute('aria-label',m.courseTitle);$('unitList').innerHTML=units.map((unit,index)=>{const start=units.slice(0,index).reduce((n,u)=>n+u.lessons.length,0),count=unit.lessons.length,unitDone=flatLessons.slice(start,start+count).filter(l=>done.has(l.id)).length;return `<button class="unit-tab ${index===activeLessonUnit()?'selected':''}" data-unit="${index}"><span class="unit-icon">${unit.icon}</span><span class="unit-tab-copy"><strong>${m.unitPrefix} ${index+1}: ${m.unitNames[index]}</strong><small>${unitDone}/${count} · ${m.unitGoals[index]}</small></span><span class="unit-chevron">›</span></button>`}).join('');const index=activeLessonUnit(),unit=units[index],start=units.slice(0,index).reduce((n,u)=>n+u.lessons.length,0);$('unitDetail').innerHTML=`<div class="unit-detail-head"><div class="unit-emblem">${unit.icon}</div><div><p class="eyebrow">${m.unitPrefix.toLocaleUpperCase()} ${index+1} · ${localizedUnitCount(unit.lessons.length)}</p><h3>${m.unitNames[index]}</h3><p>${m.unitGoals[index]}</p></div></div><div class="lesson-grid">${unit.lessons.map((row,i)=>{const lesson=flatLessons[start+i];return `<button class="lesson-tile ${done.has(lesson.id)?'is-done':''}" data-lesson="${start+i}"><span class="tile-number">${done.has(lesson.id)?'✓':String(i+1).padStart(2,'0')}</span><span class="tile-copy"><strong>${localizedLessonTitle(lesson)}</strong><small>${lessonDirections(lesson)}</small></span><span class="tile-play">${done.has(lesson.id)?'🌟':'→'}</span></button>`}).join('')}</div><p class="unit-footnote">${m.unitFoot}</p>`;$('unitList').querySelectorAll('[data-unit]').forEach(button=>button.addEventListener('click',()=>{activeLesson=flatLessons.findIndex(l=>l.unitIndex===Number(button.dataset.unit));renderCourse()}));$('unitDetail').querySelectorAll('[data-lesson]').forEach(button=>button.addEventListener('click',()=>openLesson(Number(button.dataset.lesson))))}
+function renderCourse(){const m=tr(),completeCount=done.size;$('overallCount').textContent=m.progress(completeCount,total);$('overallFill').style.width=`${completeCount/total*100}%`;$('unitList').setAttribute('aria-label',m.courseTitle);$('unitList').innerHTML=units.map((unit,index)=>{const start=units.slice(0,index).reduce((n,u)=>n+u.lessons.length,0),count=unit.lessons.length,unitDone=flatLessons.slice(start,start+count).filter(l=>done.has(l.id)).length;return `<button class="unit-tab ${index===activeLessonUnit()?'selected':''}" data-unit="${index}"><span class="unit-icon">${unit.icon}</span><span class="unit-tab-copy"><strong>${m.unitPrefix} ${index+1}: ${m.unitNames[index]}</strong><small>${unitDone}/${count} · ${m.unitGoals[index]}</small></span><span class="unit-chevron">›</span></button>`}).join('');const index=activeLessonUnit(),unit=units[index],start=units.slice(0,index).reduce((n,u)=>n+u.lessons.length,0);$('unitDetail').innerHTML=`<div class="unit-detail-head"><div class="unit-emblem">${unit.icon}</div><div><p class="eyebrow">${m.unitPrefix.toLocaleUpperCase()} ${index+1} · ${localizedUnitCount(unit.lessons.length)}</p><h3>${m.unitNames[index]}</h3><p>${m.unitGoals[index]}</p></div></div><div class="lesson-grid">${unit.lessons.map((row,i)=>{const lesson=flatLessons[start+i];return `<button class="lesson-tile ${done.has(lesson.id)?'is-done':''}" data-lesson="${start+i}"><span class="tile-number">${done.has(lesson.id)?'✓':String(i+1).padStart(2,'0')}</span><span class="tile-copy"><strong>${localizedLessonTitle(lesson)}</strong><small>${lessonDirections(lesson)}</small></span><span class="tile-play">${done.has(lesson.id)?'🌟':'→'}</span></button>`}).join('')}</div><p class="unit-footnote">${m.unitFoot}</p>`;$('unitList').querySelectorAll('[data-unit]').forEach(button=>button.addEventListener('click',()=>{stopSpeech();clearGuideTargets();$('learningPanel').hidden=true;activeLesson=flatLessons.findIndex(l=>l.unitIndex===Number(button.dataset.unit));renderCourse();markGuideTarget($('unitDetail').querySelector('[data-lesson]'))}));$('unitDetail').querySelectorAll('[data-lesson]').forEach(button=>button.addEventListener('click',()=>openLesson(Number(button.dataset.lesson))))}
 function activeLessonUnit(){return flatLessons[activeLesson]?.unitIndex||0}
-function openLesson(index){activeLesson=index;const m=tr(),lesson=flatLessons[index];$('learningPanel').hidden=false;$('lessonUnitLabel').textContent=`${m.unitPrefix} ${lesson.unitIndex+1} · ${m.lessonPrefix} ${lesson.lessonIndex+1}`;$('lessonTitle').textContent=localizedLessonTitle(lesson);$('stepHeading').textContent=m.childHeading(childName());$('stepInstruction').textContent=lessonDirections(lesson);$('stepIcon').textContent=lesson.emoji;$('stepCount').textContent=lesson.story?m.storyCount:m.stepCount;$('planDuration').textContent='⏱️ 10 '+(currentLang()==='en'||currentLang()==='fr'?'MINUTES':currentLang()==='de'?'MINUTEN':'PHÚT');$('sessionPlan').setAttribute('aria-label',`10 ${currentLang()==='vi'?'phút':currentLang()==='de'?'Minuten':'minutes'}`);[...$('sessionPlan').querySelectorAll('i')].forEach((e,i)=>e.textContent=m.plan[i]);$('bigLetter').textContent=lesson.words[0]||'📖';$('exampleEmoji').textContent=lesson.emoji;$('exampleText').textContent=readingLabels[currentLang()];$('listenLabel').textContent=m.listen;const words=lesson.words.map(word=>`<button class="word-tile" data-say="${word}" lang="vi">${word}</button>`).join('');const extra=lesson.story?`<div class="reading-passage">${lesson.story.split(/(?<=[.!?])\s+/).map(sentence=>`<button class="passage-line" data-say="${sentence}" lang="vi">${sentence}</button>`).join('')}</div>`:`<div class="sentence-card"><span>${m.sentenceLabel}</span><button class="passage-line" data-say="${lesson.sentence}" lang="vi">${lesson.sentence}</button></div>`;$('wordTiles').innerHTML=`<div class="word-row">${words}</div>${extra}<p class="coach-tip">💛 ${currentLang()==='vi'?lesson.tip:m.tips[lesson.unitIndex]}</p>`;$('lessonStepLabel').textContent=`${m.lessonPrefix} ${index+1} / ${total}`;$('prevLesson').textContent=m.previous;$('nextLesson').textContent=m.next;$('completeLesson').textContent=done.has(lesson.id)?m.doneMark:m.done;$('closeLesson').textContent=m.close;$('prevLesson').disabled=index===0;$('nextLesson').disabled=index===total-1;$('completeLesson').classList.toggle('is-complete',done.has(lesson.id));$('voiceStatus').textContent='';document.querySelectorAll('[data-say]').forEach(button=>button.addEventListener('click',()=>sayTarget(button.dataset.say)));$('learningPanel').scrollIntoView({behavior:'smooth',block:'start'})}
-function closeLesson(){$('learningPanel').hidden=true;document.querySelector('.course-overview').scrollIntoView({behavior:'smooth',block:'start'});renderCourse()}
-function applyLocale(){const m=tr();document.documentElement.lang=currentLang();document.title=`${m.courseTitle.replace(' 📚','')} — Vườn chữ vui`;$('languageLabel').textContent=m.languageLabel;$('voiceLabel').textContent=m.voiceLabel;$('languageSelect').setAttribute('aria-label',m.languageLabel);$('voiceSelect').setAttribute('aria-label',m.voiceLabel);$('soundToggle').setAttribute('aria-label',m.voiceLabel);$('nameLabel').textContent=m.nameLabel;$('welcomeGreeting').textContent=m.greet;$('welcomeArrival').textContent=m.arrival;$('welcomeWith').textContent=m.with;$('welcomeEyebrow').textContent=m.welcomeEyebrow(childName());$('welcomeIntro').textContent=m.welcomeIntro;$('courseEyebrow').textContent=m.courseEyebrow;$('courseTitle').textContent=m.courseTitle;$('courseSubtitle').textContent=m.courseSubtitle;$('artCaption').textContent=m.artCaption;$('parentHeading').textContent=m.parentHeading;$('parentText').textContent=m.parentText;$('footerText').innerHTML=`${m.footer} <span>♥</span>`;$('soundLabel').textContent=m.voiceLabel;populateVoices();renderCourse();if(!$('learningPanel').hidden)openLesson(activeLesson)}
-$('childName').addEventListener('input',()=>{localStorage.setItem('vuon-chu-name',childName());$('welcomeName').textContent=childName();$('welcomeEyebrow').textContent=tr().welcomeEyebrow(childName());if(!$('learningPanel').hidden)openLesson(activeLesson)});
+function openLesson(index,{narrate=true}={}){stopSpeech();clearGuideTargets();guidePaused=false;updatePauseButton();activeLesson=index;const m=tr(),lesson=flatLessons[index];$('learningPanel').hidden=false;$('lessonUnitLabel').textContent=`${m.unitPrefix} ${lesson.unitIndex+1} · ${m.lessonPrefix} ${lesson.lessonIndex+1}`;$('lessonTitle').textContent=localizedLessonTitle(lesson);$('stepHeading').textContent=m.childHeading(childName());$('stepInstruction').textContent=lessonDirections(lesson);$('stepIcon').textContent=lesson.emoji;$('stepCount').textContent=lesson.story?m.storyCount:m.stepCount;$('planDuration').textContent='⏱️ 10 '+(currentLang()==='en'||currentLang()==='fr'?'MINUTES':currentLang()==='de'?'MINUTEN':'PHÚT');$('sessionPlan').setAttribute('aria-label',`10 ${currentLang()==='vi'?'phút':currentLang()==='de'?'Minuten':'minutes'}`);[...$('sessionPlan').querySelectorAll('i')].forEach((e,i)=>e.textContent=m.plan[i]);$('bigLetter').textContent=lesson.words[0]||'📖';$('exampleEmoji').textContent=lesson.emoji;$('exampleText').textContent=readingLabels[currentLang()];$('listenLabel').textContent=m.listen;const words=lesson.words.map(word=>`<button class="word-tile" data-say="${word}" lang="vi">${word}</button>`).join('');const extra=lesson.story?`<div class="reading-passage">${lesson.story.split(/(?<=[.!?])\s+/).map(sentence=>`<button class="passage-line" data-say="${sentence}" lang="vi">${sentence}</button>`).join('')}</div>`:`<div class="sentence-card"><span>${m.sentenceLabel}</span><button class="passage-line" data-say="${lesson.sentence}" lang="vi">${lesson.sentence}</button></div>`;$('wordTiles').innerHTML=`<div class="word-row">${words}</div>${extra}<p class="coach-tip">💛 ${currentLang()==='vi'?lesson.tip:m.tips[lesson.unitIndex]}</p>`;$('lessonStepLabel').textContent=`${m.lessonPrefix} ${index+1} / ${total}`;$('prevLesson').textContent=m.previous;$('nextLesson').textContent=m.next;$('completeLesson').textContent=done.has(lesson.id)?m.doneMark:m.done;$('closeLesson').textContent=m.close;$('prevLesson').disabled=index===0;$('nextLesson').disabled=index===total-1;$('completeLesson').classList.toggle('is-complete',done.has(lesson.id));$('voiceStatus').textContent='';document.querySelectorAll('[data-say]').forEach(button=>button.addEventListener('click',()=>sayTarget(button.dataset.say,button)));$('learningPanel').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});if(narrate)startLessonGuide();else setGuide('👂',guideCopy().listen)}
+function closeLesson(){stopSpeech();clearGuideTargets();$('startLearning').classList.add('guide-target');$('learningPanel').hidden=true;document.querySelector('.course-overview').scrollIntoView({behavior:'smooth',block:'start'});renderCourse()}
+function applyLocale(){const m=tr();document.documentElement.lang=currentLang();document.title=`${m.courseTitle.replace(' 📚','')} — Vườn chữ vui`;$('languageLabel').textContent=m.languageLabel;$('voiceLabel').textContent=m.voiceLabel;$('languageSelect').setAttribute('aria-label',m.languageLabel);$('voiceSelect').setAttribute('aria-label',m.voiceLabel);$('soundToggle').setAttribute('aria-label',m.voiceLabel);$('nameLabel').textContent=m.nameLabel;$('welcomeGreeting').textContent=m.greet;$('welcomeArrival').textContent=m.arrival;$('welcomeWith').textContent=m.with;$('welcomeEyebrow').textContent=m.welcomeEyebrow(childName());$('welcomeIntro').textContent=m.welcomeIntro;$('courseEyebrow').textContent=m.courseEyebrow;$('courseTitle').textContent=m.courseTitle;$('courseSubtitle').textContent=m.courseSubtitle;$('artCaption').textContent=m.artCaption;$('parentHeading').textContent=m.parentHeading;$('parentText').textContent=m.parentText;$('footerText').innerHTML=`${m.footer} <span>♥</span>`;updateSoundButton();updateChildLabels();populateVoices();renderCourse();if(!$('learningPanel').hidden)openLesson(activeLesson)}
+const childGuides={
+  vi:{start:'Học cùng cô',hint:'👆 Chạm vào đây, cô sẽ đọc cùng con!',intro:'Con nhìn chữ rồi đọc cùng cô. Cô đọc trước, con đọc lại nhé.',listen:'Con nghe cô đọc nhé!',repeat:'Đến lượt con! Con đọc lại nhé.',ready:'Giỏi lắm! Con đọc lại một lần nữa nhé. Khi luyện xong, con chạm nút dấu tích đang sáng.',again:'Chạm nút loa để nghe cô đọc lại nhé.',finished:'Con đã luyện xong rồi! Giỏi lắm! Chạm nút mũi tên để sang bài mới.',last:'Con đã luyện hết các bài! Chạm nút mũi tên về vườn chữ để chọn bài con thích nhé.',pause:'Tạm dừng',resume:'Đọc tiếp',paused:'Mình nghỉ một chút nhé. Chạm nút phát để nghe lại.',silent:'Chạm nút loa phía trên để bật tiếng. Con cũng có thể chạm từng chữ để luyện lại.',error:'Chưa phát được giọng đọc. Chạm nút loa để thử lại. Ba mẹ kiểm tra giọng tiếng Việt trong cài đặt thiết bị nhé.'},
+  en:{start:'Learn with me',hint:'👆 Tap here. I will read with you!',intro:'Look at the words and read with me. Listen first, then say each one after me.',listen:'Listen to me read!',repeat:'Your turn! Say it again.',ready:'Well done! Read it once more. Tap the glowing check mark when you finish practicing.',again:'Tap the speaker to hear the lesson again.',finished:'Well done! Tap the arrow to start the next lesson.',last:'You practiced every lesson! Tap the back arrow to choose a favorite.',pause:'Pause',resume:'Read again',paused:'Take a little break. Tap play to listen again.',silent:'Tap the speaker at the top to turn on sound.',error:'Audio could not play. Tap the speaker to retry. Ask a grown-up to check the device’s Vietnamese voice settings.'},
+  fr:{start:'Apprends avec moi',hint:'👆 Touche ici. Je vais lire avec toi !',intro:'Regarde les mots et lis avec moi. Écoute, puis répète après moi.',listen:'Écoute bien !',repeat:'À toi ! Répète maintenant.',ready:'Bravo ! Relis encore une fois. Quand tu as fini, touche la coche qui brille.',again:'Touche le haut-parleur pour réécouter.',finished:'Bravo ! Touche la flèche pour la leçon suivante.',last:'Bravo ! Touche la flèche de retour pour choisir une leçon.',pause:'Pause',resume:'Relire',paused:'Faisons une pause. Touche lecture pour réécouter.',silent:'Touche le haut-parleur en haut pour activer le son.',error:'La voix ne démarre pas. Touche le haut-parleur pour réessayer. Un adulte peut vérifier la voix vietnamienne de cet appareil.'},
+  de:{start:'Lerne mit mir',hint:'👆 Tippe hier. Ich lese mit dir!',intro:'Schau auf die Wörter und lies mit mir. Höre zuerst zu und sprich dann nach.',listen:'Hör gut zu!',repeat:'Du bist dran! Sprich nach.',ready:'Prima! Lies noch einmal. Tippe auf den leuchtenden Haken, wenn du fertig geübt hast.',again:'Tippe auf den Lautsprecher, um noch einmal zuzuhören.',finished:'Prima! Tippe auf den Pfeil für die nächste Lektion.',last:'Prima! Tippe auf den Zurück-Pfeil und wähle eine Lektion.',pause:'Pause',resume:'Erneut lesen',paused:'Machen wir eine Pause. Tippe auf Start, um erneut zuzuhören.',silent:'Tippe oben auf den Lautsprecher, um den Ton einzuschalten.',error:'Die Stimme konnte nicht starten. Tippe auf den Lautsprecher. Ein Erwachsener kann die vietnamesische Stimme des Geräts prüfen.'}
+};
+function guideCopy(){return childGuides[currentLang()]}
+function reducedMotion(){return window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+function setGuide(icon,text){$('guideIcon').textContent=icon;$('guideText').textContent=text}
+function clearGuideTargets(){document.querySelectorAll('.guide-target').forEach(el=>el.classList.remove('guide-target'))}
+function markGuideTarget(el){el.classList.add('guide-target');el.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'nearest'})}
+function updatePauseButton(){
+  $('pauseGuide').textContent=`${guidePaused?'▶️':'⏸'} ${guidePaused?guideCopy().resume:guideCopy().pause}`;
+  $('pauseGuide').setAttribute('aria-pressed',String(guidePaused));
+}
+function updateSoundButton(){
+  $('soundToggle').innerHTML=`${muted?'🔇':'🔊'} <span id="soundLabel"></span>`;
+  $('soundLabel').textContent=tr().voiceLabel;$('soundToggle').setAttribute('aria-pressed',String(muted));
+}
+function updateChildLabels(){
+  $('startLabel').textContent=guideCopy().start;$('startHint').textContent=guideCopy().hint;
+  updatePauseButton();
+}
+function showSilentGuide(){setGuide('🔇',guideCopy().silent);clearGuideTargets();markGuideTarget($('soundToggle'))}
+function showSpeechError(){
+  stopSpeech();$('voiceStatus').textContent=guideCopy().error;setGuide('🔈',guideCopy().error);
+  clearGuideTargets();markGuideTarget($('listenBtn'));
+}
+function startLessonGuide(){
+  guidePaused=false;updatePauseButton();clearGuideTargets();
+  if(muted){showSilentGuide();return}
+  setGuide('👂',guideCopy().listen);
+  const parts=[{text:`${tr().welcomeSpoken(childName())} ${guideCopy().intro}`,language:currentLang()}];
+  // Each visible word and sentence is read automatically; pauses let the child echo it.
+  $('wordTiles').querySelectorAll('[data-say]').forEach(target=>{
+    const text=target.dataset.say;
+    parts.push({text,language:'vi',target,pause:Math.min(7000,Math.max(2000,text.split(/\s+/).length*650))});
+  });
+  parts.push({text:guideCopy().ready,language:currentLang()});
+  sayParts(parts,{onDone:()=>{setGuide('✅',guideCopy().ready);markGuideTarget($('completeLesson'))}});
+}
+$('childName').addEventListener('input',()=>{localStorage.setItem('vuon-chu-name',childName());$('welcomeName').textContent=childName();$('welcomeEyebrow').textContent=tr().welcomeEyebrow(childName());if(!$('learningPanel').hidden)$('stepHeading').textContent=tr().childHeading(childName())});
 $('childName').setAttribute('aria-label',tr().nameLabel);$('languageSelect').addEventListener('change',()=>{localStorage.setItem('vuon-chu-language',currentLang());applyLocale();$('childName').setAttribute('aria-label',tr().nameLabel)});$('voiceSelect').addEventListener('change',()=>{localStorage.setItem(`vuon-chu-voice-${currentLang()}`,$('voiceSelect').value);const samples={vi:'Xin chào! Cô sẽ cùng con đọc nhé.',en:'Hello! I will read with you.',fr:'Bonjour ! Je vais lire avec toi.',de:'Hallo! Ich lese mit dir.'};sayParts([{text:samples[currentLang()],language:currentLang(),voice:selectedVoice(currentLang())}])});
-$('soundToggle').addEventListener('click',()=>{muted=!muted;$('soundToggle').innerHTML=muted?'🔇 <span>'+tr().voiceLabel+'</span>':'🔊 <span id="soundLabel">'+tr().voiceLabel+'</span>';if(muted)speechSynthesis.cancel()});$('listenBtn').addEventListener('click',()=>sayParts(lessonSpeechParts(flatLessons[activeLesson])));
-$('closeLesson').addEventListener('click',closeLesson);$('prevLesson').addEventListener('click',()=>openLesson(Math.max(0,activeLesson-1)));$('nextLesson').addEventListener('click',()=>openLesson(Math.min(total-1,activeLesson+1)));$('completeLesson').addEventListener('click',()=>{done.add(flatLessons[activeLesson].id);persist();renderCourse();openLesson(activeLesson)});applyLocale();if('speechSynthesis'in window)speechSynthesis.addEventListener('voiceschanged',populateVoices);
+$('soundToggle').addEventListener('click',()=>{
+  muted=!muted;localStorage.setItem('vuon-chu-muted',String(muted));updateSoundButton();
+  if(muted){stopSpeech();if(!$('learningPanel').hidden)showSilentGuide()}
+  else if(!$('learningPanel').hidden)startLessonGuide();
+});
+$('listenBtn').addEventListener('click',startLessonGuide);
+$('pauseGuide').addEventListener('click',()=>{
+  guidePaused=!guidePaused;stopSpeech();updatePauseButton();
+  if(guidePaused){setGuide('⏸',guideCopy().paused);clearGuideTargets();markGuideTarget($('pauseGuide'))}
+  else startLessonGuide();
+});
+$('startLearning').addEventListener('click',()=>{
+  const next=flatLessons.findIndex(lesson=>!done.has(lesson.id));
+  openLesson(next<0?0:next);
+});
+$('closeLesson').addEventListener('click',closeLesson);
+$('prevLesson').addEventListener('click',()=>openLesson(Math.max(0,activeLesson-1)));
+$('nextLesson').addEventListener('click',()=>openLesson(Math.min(total-1,activeLesson+1)));
+$('completeLesson').addEventListener('click',()=>{
+  stopSpeech();guidePaused=false;updatePauseButton();clearGuideTargets();done.add(flatLessons[activeLesson].id);persist();renderCourse();
+  $('completeLesson').textContent=tr().doneMark;$('completeLesson').classList.add('is-complete');
+  const message=activeLesson===total-1?guideCopy().last:guideCopy().finished;setGuide('🌟',message);
+  const target=activeLesson===total-1?$('closeLesson'):$('nextLesson');markGuideTarget(target);
+  sayParts([{text:message,language:currentLang()}]);
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stopSpeech();if(!$('learningPanel').hidden){guidePaused=true;updatePauseButton();clearGuideTargets();setGuide('⏸',guideCopy().paused);markGuideTarget($('pauseGuide'))}}
+});
+applyLocale();
+if('speechSynthesis'in window)speechSynthesis.addEventListener('voiceschanged',populateVoices);
 function localizeMinuteLabels(){const unit={vi:'phút',en:'min',fr:'min',de:'Min.'}[currentLang()];[...$('sessionPlan').querySelectorAll('b')].forEach((el,index)=>{const value=`${[2,3,3,2][index]} ${unit}`;if(el.textContent!==value)el.textContent=value})}localizeMinuteLabels();new MutationObserver(localizeMinuteLabels).observe($('sessionPlan'),{childList:true,subtree:true});
